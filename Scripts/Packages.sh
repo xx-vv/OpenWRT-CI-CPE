@@ -96,6 +96,7 @@ UPDATE_PACKAGE "airpi3000m-fancontrol" "LianXia233/luci-app-airpi3000m-fancontro
 UPDATE_PACKAGE "chfs" "LianXia233/luci-app-chfs" "main"
 UPDATE_PACKAGE "fm350" "LianXia233/luci-app-fm350" "main"
 UPDATE_PACKAGE "netmonitor" "LianXia233/luci-app-netmonitor" "main"
+UPDATE_PACKAGE "lucky" "whzhni1/luci-app-lucky" "main"
 
 # 2026-10-23 移除 qmodem（FUjr/QModem）clone：
 # QModem 与 MT5700M 模组插件会争抢同一 AT 串口，并存存在误操作风险；
