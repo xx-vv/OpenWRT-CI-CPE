@@ -31,13 +31,13 @@
 
 # ============================== 后台管理 ==============================
 # 后台管理地址（Web 登录 IPv4 地址 / 设备 LAN 口 IP）
-WRT_IP=192.168.10.1
+WRT_IP=192.168.30.1
 
 # 后台登录密码提示文本（仅用于 Release 发布说明展示，不影响固件实际密码）
 WRT_PW=无
 
 # 系统主机名（LuCI 状态页 / SSH 提示符中显示的名称）
-WRT_NAME=OWRT
+WRT_NAME=CUDY
 
 # 默认 Web 主题（aurora 仍会随固件编入，可在「系统 → 语言和界面」切回）
 WRT_THEME=vantage
@@ -62,8 +62,8 @@ WRT_NTP_SERVERS="ntp.tencent.com time.cloudflare.com ntp.aliyun.com"
 # ---- Wi-Fi 身份 ----
 # 工作流已通过 WRT_SSID / WRT_WORD 传入时以工作流为准，此处仅作本地手动
 # 构建的兜底值（两者留空则不会影响定时构建）。
-WRT_SSID=OWRT
-WRT_WORD=12345678
+WRT_SSID=TR3000
+WRT_WORD=zxcvbnm1234
 
 # ---- 加密 ----
 # 加密方式：psk-mixed（WPA/WPA2 混合，兼容新老终端）/ psk2 / sae-mixed / sae / none
