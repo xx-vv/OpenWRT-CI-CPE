@@ -11,7 +11,7 @@ CONFIG_TARGET_mediatek_filogic=y
 # 旧配置在 MULTI_PROFILE=n 下只写了 CONFIG_TARGET_DEVICE_...，该符号此时不生效，
 # defconfig 静默回退到 target.mk 的 DEFAULT_PROFILE（filogic 为 openwrt_one），
 # 编出的是 OpenWrt One 固件并在打包阶段失败（run 40140034404）。
-CONFIG_TARGET_MULTI_PROFILE=n
+CONFIG_TARGET_MULTI_PROFILE=y
 CONFIG_TARGET_ALL_PROFILES=n
 #设备列表
 CONFIG_TARGET_DEVICE_mediatek_filogic_DEVICE_cudy_tr3000-v1-256mb=y
