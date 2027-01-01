@@ -135,8 +135,9 @@ jobs:
           echo "WRT_TARGET=$(grep -m 1 -oP '^CONFIG_TARGET_\K[\w]+(?=\=y)' ./Config/$WRT_CONFIG.txt)" >> "$GITHUB_ENV"
           # 机型（OpenWrt 设备名，如 hiveton_h5000m）：产物名只用「机型-模组-日期」，
           # 不再拼接平台/子平台/来源/分支/无线模式等固定信息。两种设备符号写法
-          # （MULTI_PROFILE=y/n）都能解析，\K 前的贪婪匹配会落到最后一个 _DEVICE_。
-          echo "WRT_DEVICE=$(grep -oP '^CONFIG_TARGET_[A-Za-z0-9_]+_DEVICE_\K[A-Za-z0-9_]+(?==y)' ./Config/$WRT_CONFIG.txt | head -1)" >> "$GITHUB_ENV"
+          # （MULTI_PROFILE=y/n）都能解析，字符类含连字符（如 cudy_tr3000-v1-256mb），
+          # \K 后的贪婪匹配会落到最后一个 _DEVICE_。
+          echo "WRT_DEVICE=$(grep -oP '^CONFIG_TARGET_[A-Za-z0-9_]+_DEVICE_\K[A-Za-z0-9_-]+(?==y)' ./Config/$WRT_CONFIG.txt | head -1 || true)" >> "$GITHUB_ENV"
           echo "WRT_KVER=none" >> "$GITHUB_ENV"
           echo "WRT_LIST=none" >> "$GITHUB_ENV"
 
@@ -514,16 +515,20 @@ jobs:
 
           # 目标设备校验（防止 Profile 静默回退到 DEFAULT_PROFILE）
           # 「Target Profile」是单选 choice：MULTI_PROFILE=n 时生效符号为
-          # CONFIG_TARGET_<target>_DEVICE_xxx；若 .config 未正确选中设备，
-          # defconfig 会回退到 target.mk 的 DEFAULT_PROFILE（filogic 为
-          # openwrt_one），最终编译出错误机型固件，只在镜像打包阶段才暴露
-          # （run 40140034404：openwrt_one 缺少 initramfs 导致 target/linux 失败）。
-          # 此处提前失败，把数小时的错误编译降级为数分钟内的配置错误。
-          DEVICE_SYMBOL=$(grep -oP '^CONFIG_TARGET_[A-Za-z0-9_]+_DEVICE_[A-Za-z0-9_]+(?==y)' \
-            "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" | head -1)
+          # CONFIG_TARGET_<target>_DEVICE_xxx；MULTI_PROFILE=y 时为
+          # CONFIG_TARGET_DEVICE_<target>_DEVICE_xxx。两种写法都在本仓库出现过，
+          # 设备名可含连字符（如 cudy_tr3000-v1-256mb），故字符类含 '-'。
+          # 这里解析保留完整 CONFIG_TARGET_ 前缀，直接用文件原样符号去 .config
+          # 比对，避免剥前缀后拼错第二种写法。
+          # 若 .config 未正确选中设备，defconfig 会回退到 target.mk 的
+          # DEFAULT_PROFILE（filogic 为 openwrt_one），最终编译出错误机型固件，
+          # 只在镜像打包阶段才暴露（run 40140034404：openwrt_one 缺少 initramfs
+          # 导致 target/linux 失败）。此处提前失败，把数小时的错误编译降级为
+          # 数分钟内的配置错误。
+          DEVICE_SYMBOL=$(grep -oP '^CONFIG_TARGET_[A-Za-z0-9_]+_DEVICE_[A-Za-z0-9_-]+(?==y)' \
+            "$GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt" | head -1 || true)
           if [ -n "$DEVICE_SYMBOL" ]; then
-            if grep -q "^$DEVICE_SYMBOL=y$" .config || \
-               grep -q "^CONFIG_TARGET_DEVICE_${DEVICE_SYMBOL#CONFIG_TARGET_}=y$" .config; then
+            if grep -q "^${DEVICE_SYMBOL}=y$" .config; then
               echo "目标设备已生效: $DEVICE_SYMBOL"
             else
               echo "::error::目标设备 $DEVICE_SYMBOL 未生效，当前 $(grep -m1 '^CONFIG_TARGET_PROFILE=' .config || echo 'CONFIG_TARGET_PROFILE 未设置')"
