@@ -60,8 +60,11 @@ fi
 # 设备与平台从该机型的 .config 片段解析，不另立机型清单（避免两处维护）：
 #   MULTI_PROFILE=n 时为 CONFIG_TARGET_<platform>_DEVICE_<device>=y
 #   MULTI_PROFILE=y 时为 CONFIG_TARGET_DEVICE_<platform>_DEVICE_<device>=y
-DEVICE_SYM=$(grep -oP '^CONFIG_TARGET_\K[A-Za-z0-9_]+(?==y)' "$CFG_FILE" \
-	| grep '_DEVICE_' | head -1)
+# 注意：设备符号允许连字符（如 cudy_tr3000-v1-256mb），字符类必须含 '-'；
+# 管道末的 || true 防止 set -euo pipefail 下「无匹配」静默退出，改为走下方
+# 的 warning + exit 0 优雅跳过路径。
+DEVICE_SYM=$(grep -oP '^CONFIG_TARGET_\K[A-Za-z0-9_-]+(?==y)' "$CFG_FILE" \
+	| grep '_DEVICE_' | head -1 || true)
 if [ -z "$DEVICE_SYM" ]; then
 	echo "::warning::Config/${WRT_CONFIG}.txt 未包含设备符号（CONFIG_TARGET_*_DEVICE_*=y），跳过升级预设生成"
 	exit 0
