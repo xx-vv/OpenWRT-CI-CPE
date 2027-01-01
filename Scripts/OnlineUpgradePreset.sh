@@ -83,7 +83,7 @@ MODEL="${MODEL:-$DEVICE_NAME}"
 #   - 点分日期是日期型版本，供 version::pick 比较新旧；
 #   - 模组标识两侧带连字符，MT5700 正则不会命中 MT5700M。
 WRT_ARCH="${WRT_ARCH:-aarch64}"
-PATTERN="^${MODEL}-${WRT_MODEM}-${WRT_ARCH}-[0-9.]+-sysupgrade\\.bin\$"
+PATTERN="^${MODEL}-${WRT_MODEM}-${WRT_ARCH}-[0-9.]+-sysupgrade\\.bin$"
 
 # v2.7 统一规则：TAG 追踪模式与过滤正则解耦（与另两个 CI 仓库一致）。
 #   tag      = latest
