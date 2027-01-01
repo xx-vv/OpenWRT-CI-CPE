@@ -297,7 +297,8 @@ if [ -f "$CFG_FILE" ]; then
 	WRT_TIMEZONE="$WRT_TIMEZONE" \
 		WRT_ZONENAME="$WRT_ZONENAME" \
 		WRT_NTP_SERVERS="$WRT_NTP_SERVERS" \
-		python3 "$SCRIPT_DIR/patch-system-defaults.py" --file "$CFG_FILE" || exit 1
+		python3 "$SCRIPT_DIR/patch-system-defaults.py" --file "$CFG_FILE" \
+		|| { rc=$?; echo "::error::patch-system-defaults.py 失败 (rc=$rc)"; exit "$rc"; }
 else
 	warn "未找到 $CFG_FILE：后台地址 / 主机名 / 时区 / NTP 的源码级注入已跳过"
 fi
@@ -333,7 +334,7 @@ fi
 # ===== 默认主题种子（首启动 uci-defaults）=====
 # 集合依赖换成 luci-theme-$WRT_THEME 只能保证「该主题被安装」，无法保证
 # /etc/config/luci 的 mediaurlbase 指向它：该文件是 conffile，sysupgrade 保留旧
-# 配置时仍写着上一代默认（/luci-static/aurora），而主题包自带的 30_luci-theme-*
+# 配置时仍写着上一代默认（/luci-static/aurora），而主题包自带的 30_luci-theme-* 
 # 脚本只在 luci.themes.<Name> 首次注册时才写 mediaurlbase，升级路径不会切换。
 # 这里生成一个排在 30_* 之后执行的种子脚本：
 #   - 主题目录不存在（未编入）则不动配置，避免留下坏路径；
@@ -383,7 +384,8 @@ echo "CONFIG_PACKAGE_luci-app-online-upgrade=y" >> ./.config
 
 # 按机型生成出厂升级源（./files/etc/config/online-upgrade，覆盖包自带的同名
 # conffile）。必须在 .config 已包含上面的符号之后调用，脚本据此判断是否生效。
-"$GITHUB_WORKSPACE/Scripts/OnlineUpgradePreset.sh" || exit 1
+"$GITHUB_WORKSPACE/Scripts/OnlineUpgradePreset.sh" \
+	|| { rc=$?; echo "::error::OnlineUpgradePreset.sh 失败 (rc=$rc)"; exit "$rc"; }
 
 # ===== LAN DHCP 默认加固与 dnsmasq 后台探测残留清理 =====
 REPO_SCRIPTS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" && pwd)"
@@ -391,4 +393,5 @@ if [ ! -f "$REPO_SCRIPTS_DIR/patch-dhcp-defaults.sh" ]; then
 	echo "::error::缺少 DHCP 默认加固脚本 patch-dhcp-defaults.sh"
 	exit 1
 fi
-bash "$REPO_SCRIPTS_DIR/patch-dhcp-defaults.sh" || exit 1
+bash "$REPO_SCRIPTS_DIR/patch-dhcp-defaults.sh" \
+	|| { rc=$?; echo "::error::patch-dhcp-defaults.sh 失败 (rc=$rc)"; exit "$rc"; }
