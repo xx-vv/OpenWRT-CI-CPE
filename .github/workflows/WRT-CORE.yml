@@ -531,7 +531,7 @@ jobs:
             fi
           fi
 
-          make defconfig -j$(nproc)
+          make defconfig -j$(nproc) || { rc=$?; echo "::error::make defconfig 失败 (rc=$rc)"; exit "$rc"; }
 
           # 互斥校验：两套 MT5700 插件独占同一 AT 串口，同一份 .config 里
           # 只能有一个主包为 y。这里以 defconfig 之后的最终 .config 为准，
@@ -583,7 +583,15 @@ jobs:
           done
           echo "在线升级插件已启用：$(grep -m1 '^CONFIG_PACKAGE_luci-app-online-upgrade=' .config)"
 
-          make clean -j$(nproc)
+          # make clean 是删除目标，不需要 -j；并行清理在多子目录 Makefile 下有竞态，
+          # 且失败时错误信息可能被 jobserver 交错吞掉，表现为「静默 exit 1」。
+          # 显式捕获退出码并以 V=s 重跑一次，确保真实原因可见。
+          if ! make clean; then
+            rc=$?
+            echo "::error::make clean 失败（退出码 ${rc}），V=s 重跑以暴露真实错误"
+            make clean V=s
+            exit "$rc"
+          fi
 
       - name: Verify Wireless Defaults
         # 无线出厂参数（SSID / 密码 / 加密 / 地区码 / 频宽）历史上只用两条
